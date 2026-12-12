@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Book",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "author", "isbn", "publishedYear", "price", "genre", "tags"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "author": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "isbn": { "type": "string", "pattern": "^[0-9]{13}$" },
+    "publishedYear": { "type": "integer", "minimum": 1450, "maximum": 2100 },
+    "price": { "type": "number", "minimum": 0 },
+    "genre": { "enum": ["FICTION", "NON_FICTION", "SCIENCE", "HISTORY", "FANTASY"] },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  }
+}

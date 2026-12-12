@@ -1,0 +1,30 @@
+plugins {
+    alias(libs.plugins.spring.boot) apply false
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    group = 'org.example'
+    version = '1.0.0-SNAPSHOT'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        // -parameters lets Allure @Step templates and Spring resolve parameter names
+        options.compilerArgs.addAll(['-parameters', '-Xlint:unchecked,deprecation'])
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        testLogging {
+            events 'failed', 'skipped'
+            exceptionFormat 'full'
+        }
+    }
+}

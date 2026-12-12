@@ -1,0 +1,101 @@
+name: API tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      include-tags:
+        description: 'JUnit tags to include, comma separated (e.g. smoke,security). Empty = all'
+        required: false
+        default: ''
+
+# Least privilege by default, jobs elevate only what they need
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      checks: write          # dorny/test-reporter creates a check run
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle (with dependency cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew clean build --continue ${INCLUDE_TAGS:+-PincludeTags=$INCLUDE_TAGS}
+        env:
+          INCLUDE_TAGS: ${{ inputs.include-tags }}
+
+      - name: Publish JUnit summary
+        uses: dorny/test-reporter@v1
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.fork != true }}
+        with:
+          name: JUnit results
+          path: '**/build/test-results/test/TEST-*.xml'
+          reporter: java-junit
+
+      - name: Upload Allure results
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results
+          path: api-tests/build/allure-results
+          retention-days: 14
+
+  report:
+    name: Publish Allure report
+    needs: test
+    # Publish for main only, but also when tests failed - that is when the report matters most
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # push to the gh-pages branch
+    steps:
+      - name: Download Allure results
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-results
+          path: allure-results
+
+      - name: Load report history
+        uses: actions/checkout@v4
+        continue-on-error: true   # first run: gh-pages does not exist yet
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Build Allure report (with history/trend)
+        uses: simple-elf/allure-report-action@v1.10
+        with:
+          gh_pages: gh-pages
+          allure_results: allure-results
+          allure_history: allure-history
+          keep_reports: 20
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history

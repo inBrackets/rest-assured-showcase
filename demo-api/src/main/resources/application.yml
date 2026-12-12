@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: demo-api
+  jackson:
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+
+server:
+  port: 8080
+  shutdown: graceful
+
+demo:
+  seed-data: true
+  security:
+    token-ttl: PT1H
+    # Demo-only credentials. Never keep real secrets in source control.
+    users:
+      - username: admin
+        password: admin-secret
+        roles: [ADMIN, USER]
+      - username: user
+        password: user-secret
+        roles: [USER]

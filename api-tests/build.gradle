@@ -1,0 +1,64 @@
+description = 'REST Assured + JUnit 5 + Allure test suite exercising the demo API'
+
+configurations {
+    // AspectJ weaver is attached as a java agent so Allure can intercept @Step / @Attachment methods
+    aspectjAgent {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    testImplementation platform(libs.spring.boot.bom)
+    testImplementation platform(libs.allure.bom)
+
+    // System under test: started in-process unless -Papi.baseUri points to a running instance
+    testImplementation project(':demo-api')
+    testImplementation libs.spring.boot
+
+    testImplementation libs.rest.assured
+    testImplementation libs.rest.assured.json.schema.validator
+    testImplementation libs.rest.assured.spring.mock.mvc
+    testImplementation libs.jackson.databind
+
+    testImplementation libs.allure.junit5
+    testImplementation libs.allure.rest.assured
+
+    testImplementation libs.junit.jupiter
+    testImplementation libs.assertj.core
+    testImplementation libs.datafaker
+    testRuntimeOnly libs.junit.platform.launcher
+
+    aspectjAgent libs.aspectjweaver
+}
+
+def allureResultsDir = layout.buildDirectory.dir('allure-results')
+
+def copyAllureMetadata = tasks.register('copyAllureMetadata', Copy) {
+    description = 'Copies Allure categories definition into the results directory'
+    from layout.projectDirectory.file('src/test/resources/allure/categories.json')
+    into allureResultsDir
+}
+
+tasks.named('test', Test) {
+    dependsOn copyAllureMetadata
+
+    def agentFiles = configurations.aspectjAgent
+    jvmArgumentProviders.add({ ["-javaagent:${agentFiles.singleFile}"] } as CommandLineArgumentProvider)
+
+    systemProperty 'allure.results.directory', allureResultsDir.get().asFile.absolutePath
+
+    // Forward -Papi.* properties (e.g. -Papi.baseUri=http://localhost:8080) to the test JVM
+    providers.gradlePropertiesPrefixedBy('api.').get().each { key, value -> systemProperty key, value }
+
+    // Optional tag filtering: ./gradlew test -PincludeTags=smoke -PexcludeTags=slow
+    useJUnitPlatform {
+        def include = providers.gradleProperty('includeTags').getOrNull()
+        def exclude = providers.gradleProperty('excludeTags').getOrNull()
+        if (include) includeTags(*include.split(','))
+        if (exclude) excludeTags(*exclude.split(','))
+    }
+
+    // API tests talk to a live server - always re-run them when asked
+    outputs.upToDateWhen { false }
+}

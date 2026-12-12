@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Contract / assertion failures",
+    "matchedStatuses": ["failed"],
+    "messageRegex": "(?s).*(Expected|expected|JSON path|XML path|Response body).*"
+  },
+  {
+    "name": "API unreachable or too slow",
+    "matchedStatuses": ["broken", "failed"],
+    "traceRegex": "(?s).*(ConnectException|SocketTimeoutException|UnknownHostException|NoHttpResponseException).*"
+  },
+  {
+    "name": "Test framework problems",
+    "matchedStatuses": ["broken"]
+  },
+  {
+    "name": "Skipped",
+    "matchedStatuses": ["skipped"]
+  }
+]

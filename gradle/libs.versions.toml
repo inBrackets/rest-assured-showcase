@@ -1,0 +1,38 @@
+[versions]
+spring-boot = "3.4.1"
+allure = "2.29.0"
+aspectj = "1.9.22.1"
+datafaker = "2.4.2"
+
+[libraries]
+# BOMs - every library below without an explicit version is managed by one of these
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+allure-bom = { module = "io.qameta.allure:allure-bom", version.ref = "allure" }
+
+# Demo API
+spring-boot = { module = "org.springframework.boot:spring-boot" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+jackson-dataformat-xml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-xml" }
+
+# REST Assured (version managed by the Spring Boot BOM)
+rest-assured = { module = "io.rest-assured:rest-assured" }
+rest-assured-json-schema-validator = { module = "io.rest-assured:json-schema-validator" }
+rest-assured-spring-mock-mvc = { module = "io.rest-assured:spring-mock-mvc" }
+
+# Reporting
+allure-junit5 = { module = "io.qameta.allure:allure-junit5" }
+allure-rest-assured = { module = "io.qameta.allure:allure-rest-assured" }
+aspectjweaver = { module = "org.aspectj:aspectjweaver", version.ref = "aspectj" }
+
+# Testing
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj-core = { module = "org.assertj:assertj-core" }
+datafaker = { module = "net.datafaker:datafaker", version.ref = "datafaker" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
