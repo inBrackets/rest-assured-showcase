@@ -28,7 +28,7 @@ jobs:
       contents: read
       checks: write          # dorny/test-reporter creates a check run
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -79,7 +79,7 @@ jobs:
           path: allure-results
 
       - name: Load previous report (for history/trends)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         continue-on-error: true   # first run: gh-pages does not exist yet
         with:
           ref: gh-pages
