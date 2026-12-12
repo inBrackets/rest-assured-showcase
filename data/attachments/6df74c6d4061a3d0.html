@@ -1,0 +1,44 @@
+<div>POST to http://localhost:43373/api/books</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;title&quot;: &quot;A Darkling Plain&quot;,
+    &quot;author&quot;: &quot;Denis Crooks 6959f80f&quot;,
+    &quot;isbn&quot;: &quot;9790786227517&quot;,
+    &quot;publishedYear&quot;: 2020,
+    &quot;price&quot;: 19.99,
+    &quot;genre&quot;: &quot;HISTORY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>X-Correlation-Id: f6ca80c4-1f5b-4897-bb71-7e4ce06cd4ef</div>
+            <div>Content-Type: application/json; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:43373/api/books&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;X-Correlation-Id: f6ca80c4-1f5b-4897-bb71-7e4ce06cd4ef&#39; -H &#39;Content-Type: application/json; charset=UTF-8&#39; -d &#39;{
+    &quot;title&quot;: &quot;A Darkling Plain&quot;,
+    &quot;author&quot;: &quot;Denis Crooks 6959f80f&quot;,
+    &quot;isbn&quot;: &quot;9790786227517&quot;,
+    &quot;publishedYear&quot;: 2020,
+    &quot;price&quot;: 19.99,
+    &quot;genre&quot;: &quot;HISTORY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}&#39;
+    </div>
+
