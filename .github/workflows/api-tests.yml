@@ -47,7 +47,7 @@ jobs:
           INCLUDE_TAGS: ${{ inputs.include-tags }}
 
       - name: Publish JUnit summary
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         if: ${{ !cancelled() && github.event.pull_request.head.repo.fork != true }}
         with:
           name: JUnit results
