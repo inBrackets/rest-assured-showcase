@@ -16,6 +16,7 @@ import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.specification.RequestSpecification;
+import org.example.apitests.framework.data.Patterns;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.client.AuthClient;
 import org.example.apitests.framework.config.TestConfig;
@@ -40,7 +41,6 @@ class AuthenticationTest {
 
     private static final String ADMIN_STATS = "/api/admin/stats";
     private static final String ME = "/api/me";
-    private static final String UUID_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
 
     private final Credentials admin = TestConfig.adminCredentials();
     private final Credentials user = TestConfig.userCredentials();
@@ -150,7 +150,7 @@ class AuthenticationTest {
                     .then()
                     .spec(ResponseSpecs.json(200))
                     .body("token_type", equalTo("Bearer"))
-                    .body("access_token", matchesPattern(UUID_PATTERN))
+                    .body("access_token", matchesPattern(Patterns.UUID))
                     .body("expires_in", equalTo(3600));
         }
 
@@ -214,12 +214,7 @@ class AuthenticationTest {
         @Severity(SeverityLevel.MINOR)
         @DisplayName("Unsupported grant type returns 400 problem")
         void unsupportedGrantType() {
-            given(RequestSpecs.plain())
-                    .formParam("grant_type", "client_credentials")
-                    .formParam("username", user.username())
-                    .formParam("password", user.password())
-                    .when()
-                    .post(AuthClient.TOKEN)
+            auth.requestToken("client_credentials", user)
                     .then()
                     .spec(ResponseSpecs.problem(400))
                     .body("detail", containsString("client_credentials"));

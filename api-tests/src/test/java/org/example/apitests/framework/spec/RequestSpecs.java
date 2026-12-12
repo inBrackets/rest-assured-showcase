@@ -1,7 +1,5 @@
 package org.example.apitests.framework.spec;
 
-import java.net.URI;
-
 import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
@@ -21,15 +19,8 @@ public final class RequestSpecs {
      * Starting point for custom specifications: base URI, config, correlation id and Allure filter.
      */
     public static RequestSpecBuilder builder() {
-        URI baseUri = ApiEnvironment.current().baseUri();
-        RequestSpecBuilder builder = new RequestSpecBuilder()
-                .setBaseUri(baseUri.getScheme() + "://" + baseUri.getHost())
-                .setBasePath(baseUri.getPath() == null ? "" : baseUri.getPath());
-        // An explicit port survives spec merging (addRequestSpecification); a port inside the URI string does not
-        if (baseUri.getPort() != -1) {
-            builder.setPort(baseUri.getPort());
-        }
-        return builder
+        return new RequestSpecBuilder()
+                .setBaseUri(ApiEnvironment.current().baseUri())
                 .setConfig(RestAssuredConfigs.defaultConfig())
                 .addFilter(new CorrelationIdFilter())
                 .addFilter(new AllureRestAssured());

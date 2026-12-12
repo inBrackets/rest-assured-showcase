@@ -28,17 +28,11 @@ public final class TestResources {
         }
     }
 
-    public static byte[] bytes(File file) {
+    public static String sha256(File file) {
         try {
-            return Files.readAllBytes(file.toPath());
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file.toPath())));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
-        }
-    }
-
-    public static String sha256(byte[] content) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

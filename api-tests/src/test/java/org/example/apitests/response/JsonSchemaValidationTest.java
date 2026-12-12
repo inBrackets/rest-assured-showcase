@@ -1,10 +1,11 @@
 package org.example.apitests.response;
 
-import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static io.restassured.module.jsv.JsonSchemaValidatorSettings.settings;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.not;
+
+import java.util.Map;
 
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
@@ -16,7 +17,6 @@ import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.client.BooksClient;
 import org.example.apitests.framework.data.BookData;
 import org.example.apitests.framework.extension.ApiTest;
-import org.example.apitests.framework.spec.RequestSpecs;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -53,10 +53,7 @@ class JsonSchemaValidationTest {
     void pageMatchesSchema() {
         books.createAndExtract(BookData.validBook());
 
-        given(RequestSpecs.json())
-                .queryParam("size", 5)
-                .when()
-                .get(BooksClient.BOOKS)
+        books.search(Map.of("size", 5))
                 .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(PAGE_SCHEMA));

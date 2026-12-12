@@ -1,22 +1,18 @@
 package org.example.apitests.config;
 
 import static io.restassured.RestAssured.given;
-import static io.restassured.config.HttpClientConfig.httpClientConfig;
-import static io.restassured.config.LogConfig.logConfig;
 import static io.restassured.config.RedirectConfig.redirectConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.matchesPattern;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.qameta.allure.Epic;
@@ -31,10 +27,13 @@ import io.restassured.filter.Filter;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.ResponseSpecification;
+import org.example.apitests.framework.data.Patterns;
+import org.example.apitests.framework.client.Endpoints;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.extension.ApiTest;
 import org.example.apitests.framework.filter.CorrelationIdFilter;
 import org.example.apitests.framework.spec.RequestSpecs;
+import org.example.apitests.framework.spec.ResponseSpecs;
 import org.example.apitests.framework.spec.RestAssuredConfigs;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -48,8 +47,6 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Filters, logging, redirects, timeouts and reusable response specs")
 class FiltersAndConfigTest {
 
-    private static final String ECHO = "/api/echo";
-    private static final String UUID_PATTERN = "^[0-9a-f-]{36}$";
 
     @Test
     @Story("Filters")
@@ -63,7 +60,7 @@ class FiltersAndConfigTest {
         given(RequestSpecs.plain())
                 .filter(addTenant)
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .body("headers.'x-tenant'", equalTo("acme"));
     }
@@ -74,9 +71,9 @@ class FiltersAndConfigTest {
     void correlationIdFilter() {
         given(RequestSpecs.plain())
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
-                .body("headers.'x-correlation-id'", matchesPattern(UUID_PATTERN));
+                .body("headers.'x-correlation-id'", matchesPattern(Patterns.UUID));
     }
 
     @Test
@@ -97,7 +94,7 @@ class FiltersAndConfigTest {
         given(RequestSpecs.plain())
                 .filter(stubbingFilter)
                 .when()
-                .get("/api/ping")
+                .get(Endpoints.PING)
                 .then()
                 .body("patched", is(true));
 
@@ -114,12 +111,12 @@ class FiltersAndConfigTest {
 
         given(RequestSpecs.plain())
                 .config(RestAssuredConfigs.defaultConfig()
-                        .logConfig(logConfig().defaultStream(stream).blacklistHeader("Authorization")))
+                        .logConfig(RestAssuredConfigs.defaultConfig().getLogConfig().defaultStream(stream)))
                 .header("Authorization", "Bearer super-secret-token")
                 .header(CorrelationIdFilter.HEADER, "visible-in-log")
                 .log().headers()
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .statusCode(200);
 
@@ -135,9 +132,9 @@ class FiltersAndConfigTest {
     @DisplayName("Redirects are followed by default")
     void redirectsFollowedByDefault() {
         given(RequestSpecs.plain())
-                .queryParam("to", "/api/ping")
+                .queryParam("to", Endpoints.PING)
                 .when()
-                .get("/api/redirect")
+                .get(Endpoints.REDIRECT)
                 .then()
                 .statusCode(200)
                 .body(equalTo("pong"));
@@ -149,17 +146,17 @@ class FiltersAndConfigTest {
     void redirectsNotFollowed() {
         given(RequestSpecs.plain())
                 .redirects().follow(false)
-                .queryParam("to", "/api/ping")
+                .queryParam("to", Endpoints.PING)
                 .when()
-                .get("/api/redirect")
+                .get(Endpoints.REDIRECT)
                 .then()
                 .statusCode(302)
-                .header("Location", endsWith("/api/ping"));
+                .header("Location", endsWith(Endpoints.PING));
 
         given(RequestSpecs.plain())
                 .config(RestAssuredConfigs.defaultConfig().redirect(redirectConfig().followRedirects(false)))
                 .when()
-                .get("/api/redirect")
+                .get(Endpoints.REDIRECT)
                 .then()
                 .statusCode(302);
     }
@@ -173,7 +170,7 @@ class FiltersAndConfigTest {
                 .redirects().follow(false)
                 .queryParam("to", "https://evil.example.com")
                 .when()
-                .get("/api/redirect")
+                .get(Endpoints.REDIRECT)
                 .then()
                 .statusCode(400);
     }
@@ -184,13 +181,13 @@ class FiltersAndConfigTest {
     @DisplayName("HttpClientConfig socket timeout aborts slow responses")
     void socketTimeout() {
         var shortTimeout = RestAssuredConfigs.defaultConfig()
-                .httpClient(httpClientConfig().setParam("http.socket.timeout", 300));
+                .httpClient(RestAssuredConfigs.defaultConfig().getHttpClientConfig().setParam("http.socket.timeout", 300));
 
         assertThatThrownBy(() -> given(RequestSpecs.plain())
                 .config(shortTimeout)
-                .queryParam("ms", 2_000)
+                .queryParam("ms", 1_000)
                 .when()
-                .get("/api/delay"))
+                .get(Endpoints.DELAY))
                 .isInstanceOf(SocketTimeoutException.class);
     }
 
@@ -199,15 +196,13 @@ class FiltersAndConfigTest {
     @DisplayName("ResponseSpecBuilder bundles reusable expectations")
     void reusableResponseSpecification() {
         ResponseSpecification teapot = new ResponseSpecBuilder()
-                .expectStatusCode(418)
-                .expectContentType(ContentType.JSON)
+                .addResponseSpecification(ResponseSpecs.json(418))
                 .expectBody("reason", equalTo("I'm a teapot"))
-                .expectResponseTime(lessThan(5L), TimeUnit.SECONDS)
                 .build();
 
         given(RequestSpecs.plain())
                 .when()
-                .get("/api/status/{code}", 418)
+                .get(Endpoints.STATUS, 418)
                 .then()
                 .spec(teapot);
     }

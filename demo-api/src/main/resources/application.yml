@@ -9,13 +9,10 @@ spring:
       max-request-size: 2MB
 
 server:
-  port: 8080
   shutdown: graceful
 
 demo:
-  seed-data: true
   security:
-    token-ttl: PT1H
     # Demo-only credentials. Never keep real secrets in source control.
     users:
       - username: admin

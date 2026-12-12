@@ -1,13 +1,14 @@
 package org.example.apitests.books;
 
 import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Named.named;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import io.qameta.allure.Epic;
@@ -22,7 +23,7 @@ import org.example.apitests.framework.client.BooksClient;
 import org.example.apitests.framework.data.BookData;
 import org.example.apitests.framework.extension.ApiTest;
 import org.example.apitests.framework.model.BookRequest;
-import org.example.apitests.framework.model.Genre;
+import org.example.apitests.framework.model.Problem;
 import org.example.apitests.framework.spec.RequestSpecs;
 import org.example.apitests.framework.spec.ResponseSpecs;
 import org.junit.jupiter.api.DisplayName;
@@ -57,11 +58,13 @@ class BookValidationTest {
     @Story("Bean validation")
     @Severity(SeverityLevel.CRITICAL)
     void rejectsInvalidBook(BookRequest request, String invalidField) {
-        books.create(request)
+        Problem problem = books.create(request)
                 .then()
                 .spec(ResponseSpecs.problem(400))
-                .body("title", equalTo("Validation failed"))
-                .body("errors.field", hasItem(invalidField));
+                .extract().as(Problem.class);
+
+        assertThat(problem.title()).isEqualTo("Validation failed");
+        assertThat(problem.errors()).extracting(Problem.FieldViolation::field).contains(invalidField);
     }
 
     @ParameterizedTest(name = "rejects query parameter {0}={1}")
@@ -75,10 +78,7 @@ class BookValidationTest {
     @Story("Query parameter validation")
     @Severity(SeverityLevel.NORMAL)
     void rejectsInvalidQueryParameters(String name, String value) {
-        given(RequestSpecs.json())
-                .queryParam(name, value)
-                .when()
-                .get(BooksClient.BOOKS)
+        books.search(Map.of(name, value))
                 .then()
                 .spec(ResponseSpecs.problem(400));
     }
@@ -128,7 +128,7 @@ class BookValidationTest {
     @DisplayName("Unsupported HTTP method returns 405 with Allow header")
     void unsupportedMethodReturns405() {
         given(RequestSpecs.json())
-                .body(BookData.validBook().withGenre(Genre.SCIENCE))
+                .body(BookData.validBook())
                 .when()
                 .patch(BooksClient.BOOKS)
                 .then()

@@ -1,10 +1,9 @@
 package org.example.demoapi.book;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Repository;
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class InMemoryBookRepository implements BookRepository {
 
-    private final Map<Long, Book> store = new ConcurrentHashMap<>();
+    private final NavigableMap<Long, Book> store = new ConcurrentSkipListMap<>();
     private final AtomicLong sequence = new AtomicLong();
 
     @Override
@@ -29,9 +28,7 @@ class InMemoryBookRepository implements BookRepository {
 
     @Override
     public List<Book> findAll() {
-        return store.values().stream()
-                .sorted(Comparator.comparing(Book::id))
-                .toList();
+        return List.copyOf(store.values()); // skip-list map iterates in id order
     }
 
     @Override

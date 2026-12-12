@@ -3,7 +3,6 @@ package org.example.apitests.framework.client;
 import static io.restassured.RestAssured.given;
 
 import java.util.Map;
-import java.util.function.Supplier;
 
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
@@ -16,28 +15,26 @@ import org.example.apitests.framework.spec.ResponseSpecs;
 /**
  * Service object for {@code /api/books}. Returns raw {@link Response}s so tests own the assertions;
  * the {@code *AndExtract} helpers are for arranging test data.
- * <p>
- * The specification is resolved lazily so the client can be created as a field even in
- * {@code PER_CLASS} test instances, which are constructed before the API is started.
  */
 public final class BooksClient {
 
     public static final String BOOKS = "/api/books";
     public static final String BOOK = BOOKS + "/{id}";
 
-    private final Supplier<RequestSpecification> spec;
+    private final RequestSpecification spec;
 
     public BooksClient() {
-        this(RequestSpecs::json);
+        this(RequestSpecs.json());
     }
 
-    public BooksClient(Supplier<RequestSpecification> spec) {
+    /** @param spec e.g. {@link RequestSpecs#xml()} to talk XML */
+    public BooksClient(RequestSpecification spec) {
         this.spec = spec;
     }
 
     @Step("Create book")
     public Response create(BookRequest request) {
-        return given(spec.get()).body(request).when().post(BOOKS);
+        return given(spec).body(request).when().post(BOOKS);
     }
 
     @Step("Create book and extract it")
@@ -47,26 +44,26 @@ public final class BooksClient {
 
     @Step("Get book {id}")
     public Response get(long id) {
-        return given(spec.get()).when().get(BOOK, id);
+        return given(spec).when().get(BOOK, id);
     }
 
     @Step("Search books with {query}")
     public Response search(Map<String, ?> query) {
-        return given(spec.get()).queryParams(query).when().get(BOOKS);
+        return given(spec).queryParams(query).when().get(BOOKS);
     }
 
     @Step("Replace book {id}")
     public Response replace(long id, BookRequest request) {
-        return given(spec.get()).body(request).when().put(BOOK, id);
+        return given(spec).body(request).when().put(BOOK, id);
     }
 
     @Step("Patch book {id} with {changes}")
     public Response patch(long id, Map<String, ?> changes) {
-        return given(spec.get()).body(changes).when().patch(BOOK, id);
+        return given(spec).body(changes).when().patch(BOOK, id);
     }
 
     @Step("Delete book {id}")
     public Response delete(long id) {
-        return given(spec.get()).when().delete(BOOK, id);
+        return given(spec).when().delete(BOOK, id);
     }
 }

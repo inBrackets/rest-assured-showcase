@@ -26,6 +26,7 @@ import io.restassured.path.json.JsonPath;
 import io.restassured.specification.QueryableRequestSpecification;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.SpecificationQuerier;
+import org.example.apitests.framework.client.Endpoints;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.data.TestResources;
 import org.example.apitests.framework.extension.ApiTest;
@@ -47,7 +48,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 @DisplayName("Request building - params, headers, cookies, bodies, specs")
 class RequestSpecificationTest {
 
-    private static final String ECHO = "/api/echo";
 
     @Test
     @Story("Path parameters")
@@ -57,7 +57,7 @@ class RequestSpecificationTest {
                 .pathParam("resource", "books")
                 .pathParam("id", 7)
                 .when()
-                .get(ECHO + "/{resource}/{id}")
+                .get(Endpoints.ECHO + "/{resource}/{id}")
                 .then()
                 .statusCode(200)
                 .body("path", equalTo("/api/echo/books/7"));
@@ -69,14 +69,14 @@ class RequestSpecificationTest {
     void unnamedAndMapPathParameters() {
         given(RequestSpecs.plain())
                 .when()
-                .get(ECHO + "/{first}/{second}", "a", "b")
+                .get(Endpoints.ECHO + "/{first}/{second}", "a", "b")
                 .then()
                 .body("path", equalTo("/api/echo/a/b"));
 
         given(RequestSpecs.plain())
                 .pathParams(Map.of("first", "x", "second", "y"))
                 .when()
-                .get(ECHO + "/{first}/{second}")
+                .get(Endpoints.ECHO + "/{first}/{second}")
                 .then()
                 .body("path", equalTo("/api/echo/x/y"));
     }
@@ -90,7 +90,7 @@ class RequestSpecificationTest {
                 .queryParam("tag", "java", "testing")
                 .queryParams(Map.of("page", 1))
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .body("parameters.q[0]", equalTo("rest assured"))
                 .body("parameters.tag", contains("java", "testing"))
@@ -105,7 +105,7 @@ class RequestSpecificationTest {
                 .urlEncodingEnabled(false)
                 .queryParam("q", "a%20b")
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .body("query", equalTo("q=a%20b"))
                 .body("parameters.q[0]", equalTo("a b"));
@@ -119,7 +119,7 @@ class RequestSpecificationTest {
                 .formParam("username", "neo")
                 .formParams(Map.of("role", "the one"))
                 .when()
-                .post(ECHO)
+                .post(Endpoints.ECHO)
                 .then()
                 .body("headers.'content-type'", startsWith("application/x-www-form-urlencoded"))
                 .body("parameters.username[0]", equalTo("neo"))
@@ -138,7 +138,7 @@ class RequestSpecificationTest {
                 .headers(Map.of("X-Map", "map"))
                 .accept(ContentType.JSON)
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .body("headers.'x-single'", equalTo("one"))
                 .body("headers.'x-multi'", equalTo("a, b"))
@@ -160,7 +160,7 @@ class RequestSpecificationTest {
                 .cookie(detailed)
                 .cookies(Map.of("lang", "en"))
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .body("cookies.flavour", equalTo("chocolate"))
                 .body("cookies.theme", equalTo("dark"))
@@ -179,7 +179,7 @@ class RequestSpecificationTest {
         EchoResponse echo = given(RequestSpecs.json())
                 .body(payload)
                 .when()
-                .post(ECHO)
+                .post(Endpoints.ECHO)
                 .then()
                 .statusCode(200)
                 .extract().as(EchoResponse.class);
@@ -197,7 +197,7 @@ class RequestSpecificationTest {
         given(RequestSpecs.json())
                 .body(TestResources.file("payloads/echo-payload.json"))
                 .when()
-                .put(ECHO)
+                .put(Endpoints.ECHO)
                 .then()
                 .body("body", containsString("\"source\": \"file\""));
 
@@ -205,7 +205,7 @@ class RequestSpecificationTest {
                 .contentType(ContentType.TEXT)
                 .body("raw text body")
                 .when()
-                .put(ECHO)
+                .put(Endpoints.ECHO)
                 .then()
                 .body("body", equalTo("raw text body"));
     }
@@ -216,7 +216,7 @@ class RequestSpecificationTest {
     void httpMethods(Method method) {
         given(RequestSpecs.plain())
                 .when()
-                .request(method, ECHO)
+                .request(method, Endpoints.ECHO)
                 .then()
                 .statusCode(200)
                 .body("method", equalTo(method.name()));
@@ -228,7 +228,7 @@ class RequestSpecificationTest {
     void headRequest() {
         String body = given(RequestSpecs.plain())
                 .when()
-                .head(ECHO)
+                .head(Endpoints.ECHO)
                 .then()
                 .statusCode(200)
                 .extract().asString();
@@ -246,15 +246,14 @@ class RequestSpecificationTest {
                 .build();
 
         RequestSpecification merged = new RequestSpecBuilder()
-                .addRequestSpecification(tenant)
-                // merged last: its base URI / port win over the defaults carried by the partial spec
                 .addRequestSpecification(RequestSpecs.json())
+                .addRequestSpecification(tenant)
                 .addQueryParam("debug", true)
                 .build();
 
         given(merged)
                 .when()
-                .get(ECHO)
+                .get(Endpoints.ECHO)
                 .then()
                 .body("headers.'x-tenant'", equalTo("acme"))
                 .body("parameters.region[0]", equalTo("eu"))

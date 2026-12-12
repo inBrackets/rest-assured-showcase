@@ -12,11 +12,17 @@ import org.example.apitests.framework.spec.ResponseSpecs;
 public final class AuthClient {
 
     public static final String TOKEN = "/api/auth/token";
+    private static final String PASSWORD_GRANT = "password";
 
     @Step("Request token for {credentials.username}")
     public Response requestToken(Credentials credentials) {
+        return requestToken(PASSWORD_GRANT, credentials);
+    }
+
+    @Step("Request {grantType} token for {credentials.username}")
+    public Response requestToken(String grantType, Credentials credentials) {
         return given(RequestSpecs.plain())
-                .formParam("grant_type", "password")
+                .formParam("grant_type", grantType)
                 .formParam("username", credentials.username())
                 .formParam("password", credentials.password())
                 .when()

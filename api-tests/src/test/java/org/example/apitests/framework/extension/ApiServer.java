@@ -2,6 +2,7 @@ package org.example.apitests.framework.extension;
 
 import java.net.URI;
 
+import io.restassured.RestAssured;
 import org.example.apitests.framework.allure.AllureEnvironmentWriter;
 import org.example.apitests.framework.config.ApiEnvironment;
 import org.example.apitests.framework.config.TestConfig;
@@ -47,6 +48,9 @@ final class ApiServer implements ExtensionContext.Store.CloseableResource {
         }
 
         ApiEnvironment.publish(environment);
+        // Single write before any test runs: every RequestSpecBuilder / given() now defaults to the API under
+        // test, so partial specifications can be merged in any order without resetting the target.
+        RestAssured.baseURI = environment.baseUri().toString();
         AllureEnvironmentWriter.write(environment);
         LOG.info("API under test: {} ({})", environment.baseUri(), environment.mode());
         return server;

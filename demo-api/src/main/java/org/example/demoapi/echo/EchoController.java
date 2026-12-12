@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.util.StreamUtils;
@@ -51,12 +50,8 @@ public class EchoController {
     private static Map<String, String> cookies(HttpServletRequest request) {
         Map<String, String> cookies = new TreeMap<>();
         if (request.getCookies() != null) {
-            Arrays.stream(request.getCookies()).forEach(cookie -> cookies.put(cookie.getName(), valueOf(cookie)));
+            Arrays.stream(request.getCookies()).forEach(cookie -> cookies.put(cookie.getName(), cookie.getValue()));
         }
         return cookies;
-    }
-
-    private static String valueOf(Cookie cookie) {
-        return cookie.getValue();
     }
 }

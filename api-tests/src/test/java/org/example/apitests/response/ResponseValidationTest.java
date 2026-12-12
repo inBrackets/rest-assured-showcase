@@ -21,6 +21,7 @@ import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
 import io.restassured.path.xml.XmlPath;
 import io.restassured.response.Response;
+import org.example.apitests.framework.client.Endpoints;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.extension.ApiTest;
 import org.example.apitests.framework.spec.RequestSpecs;
@@ -45,7 +46,7 @@ class ResponseValidationTest {
     void plainTextResponse() {
         given(RequestSpecs.plain())
                 .when()
-                .get("/api/ping")
+                .get(Endpoints.PING)
                 .then()
                 .assertThat()
                 .statusCode(200)
@@ -60,7 +61,7 @@ class ResponseValidationTest {
     void arbitraryStatusCodes(int code) {
         given(RequestSpecs.plain())
                 .when()
-                .get("/api/status/{code}", code)
+                .get(Endpoints.STATUS, code)
                 .then()
                 .statusCode(code)
                 .body("code", equalTo(code));
@@ -72,7 +73,7 @@ class ResponseValidationTest {
     void noContent() {
         given(RequestSpecs.plain())
                 .when()
-                .get("/api/status/{code}", 204)
+                .get(Endpoints.STATUS, 204)
                 .then()
                 .statusCode(204)
                 .body(emptyOrNullString());
@@ -86,7 +87,7 @@ class ResponseValidationTest {
                 .queryParam("X-Trace", "abc-123")
                 .queryParam("X-Multi", "one", "two")
                 .when()
-                .get("/api/response-headers");
+                .get(Endpoints.RESPONSE_HEADERS);
 
         response.then()
                 .statusCode(200)
@@ -105,7 +106,7 @@ class ResponseValidationTest {
         given(RequestSpecs.plain())
                 .queryParam("ms", 300)
                 .when()
-                .get("/api/delay")
+                .get(Endpoints.DELAY)
                 .then()
                 .statusCode(200)
                 .time(greaterThanOrEqualTo(300L), TimeUnit.MILLISECONDS)
@@ -118,7 +119,7 @@ class ResponseValidationTest {
     void multipleExpectationsInOneCall() {
         given(RequestSpecs.plain())
                 .when()
-                .get("/api/status/{code}", 418)
+                .get(Endpoints.STATUS, 418)
                 .then()
                 .statusCode(418)
                 .body("code", equalTo(418),
@@ -132,7 +133,7 @@ class ResponseValidationTest {
     void extractResponse() {
         Response response = given(RequestSpecs.plain())
                 .when()
-                .get("/api/status/{code}", 202)
+                .get(Endpoints.STATUS, 202)
                 .then()
                 .extract().response();
 
@@ -149,7 +150,7 @@ class ResponseValidationTest {
     void htmlResponse() {
         XmlPath html = given(RequestSpecs.plain())
                 .when()
-                .get("/api/html")
+                .get(Endpoints.HTML)
                 .then()
                 .statusCode(200)
                 .contentType(ContentType.HTML)

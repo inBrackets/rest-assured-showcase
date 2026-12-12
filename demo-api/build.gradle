@@ -11,7 +11,6 @@ dependencies {
     implementation libs.spring.boot.starter.validation
     implementation libs.jackson.dataformat.xml
 
-    testImplementation platform(libs.spring.boot.bom)
     testImplementation libs.spring.boot.starter.test
     testRuntimeOnly libs.junit.platform.launcher
 }

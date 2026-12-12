@@ -22,6 +22,7 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.restassured.common.mapper.TypeRef;
+import io.restassured.path.json.JsonPath;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.client.BooksClient;
 import org.example.apitests.framework.data.BookData;
@@ -141,10 +142,11 @@ class BookSearchTest {
         var extractable = books.search(Map.of("author", author)).then().extract();
 
         List<String> titles = extractable.path("content.title");
-        List<Book> content = extractable.jsonPath().getList("content", Book.class);
+        JsonPath json = extractable.jsonPath();
+        List<Book> content = json.getList("content", Book.class);
         Map<String, Object> raw = extractable.as(new TypeRef<>() {
         });
-        int total = extractable.jsonPath().getInt("totalElements");
+        int total = json.getInt("totalElements");
 
         assertThat(titles).containsExactly("Dragons of Dawn", "Dragons of Dusk", "Quantum Basics", "Ancient Rome");
         assertThat(content).extracting(Book::genre).contains(Genre.SCIENCE, Genre.HISTORY);

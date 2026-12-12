@@ -55,8 +55,9 @@ class CookieAndSessionTest {
     @Story("Manual cookie propagation")
     @DisplayName("Extract the cookie and send it back explicitly")
     void manualCookiePropagation() {
-        String sessionId = login("trinity").extract().cookie(SESSION_COOKIE);
-        Cookie detailed = login("trinity").extract().detailedCookie(SESSION_COOKIE);
+        var login = login("trinity").extract();
+        String sessionId = login.cookie(SESSION_COOKIE);
+        Cookie detailed = login.detailedCookie(SESSION_COOKIE);
 
         given(RequestSpecs.plain())
                 .cookie(SESSION_COOKIE, sessionId)

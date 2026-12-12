@@ -44,11 +44,6 @@ public final class BookData {
     }
 
     public static String isbn13() {
-        StringBuilder isbn = new StringBuilder("978");
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 10; i++) {
-            isbn.append(random.nextInt(10));
-        }
-        return isbn.toString();
+        return FAKER.get().code().isbn13();
     }
 }

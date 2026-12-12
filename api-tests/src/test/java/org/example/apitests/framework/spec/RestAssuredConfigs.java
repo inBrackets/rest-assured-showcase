@@ -37,8 +37,8 @@ public final class RestAssuredConfigs {
     private RestAssuredConfigs() {
     }
 
-    public static RestAssuredConfig defaultConfig() {
-        return RestAssuredConfig.config()
+    // RestAssuredConfig is immutable - every .xxxConfig(..) returns a copy - so one shared instance is safe
+    private static final RestAssuredConfig DEFAULT_CONFIG = RestAssuredConfig.config()
                 .objectMapperConfig(ObjectMapperConfig.objectMapperConfig()
                         .defaultObjectMapperType(ObjectMapperType.JACKSON_2)
                         .jackson2ObjectMapperFactory((type, charset) -> OBJECT_MAPPER))
@@ -53,6 +53,9 @@ public final class RestAssuredConfigs {
                 .httpClient(HttpClientConfig.httpClientConfig()
                         .setParam("http.connection.timeout", CONNECT_TIMEOUT_MS)
                         .setParam("http.socket.timeout", SOCKET_TIMEOUT_MS));
+
+    public static RestAssuredConfig defaultConfig() {
+        return DEFAULT_CONFIG;
     }
 
     public static ObjectMapper objectMapper() {

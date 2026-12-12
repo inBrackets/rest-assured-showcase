@@ -25,6 +25,7 @@ import io.restassured.mapper.ObjectMapper;
 import io.restassured.mapper.ObjectMapperDeserializationContext;
 import io.restassured.mapper.ObjectMapperSerializationContext;
 import io.restassured.mapper.ObjectMapperType;
+import io.restassured.path.json.JsonPath;
 import io.restassured.path.json.config.JsonPathConfig;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.client.BooksClient;
@@ -84,8 +85,9 @@ class ObjectMappingTest {
         BookPage page = extract.as(BookPage.class);
         Map<String, Object> raw = extract.as(new TypeRef<>() {
         });
-        List<Map<String, Object>> rawContent = extract.jsonPath().getList("content");
-        Book first = extract.jsonPath().getObject("content[0]", Book.class);
+        JsonPath json = extract.jsonPath();
+        List<Map<String, Object>> rawContent = json.getList("content");
+        Book first = json.getObject("content[0]", Book.class);
 
         assertThat(page.content()).hasSize(1);
         assertThat(raw).containsEntry("totalElements", 1);
@@ -154,12 +156,13 @@ class ObjectMappingTest {
 
         private final AtomicInteger serializations = new AtomicInteger();
         private final AtomicInteger deserializations = new AtomicInteger();
+        private final com.fasterxml.jackson.databind.ObjectMapper jackson = RestAssuredConfigs.objectMapper();
 
         @Override
         public Object serialize(ObjectMapperSerializationContext context) {
             serializations.incrementAndGet();
             try {
-                return RestAssuredConfigs.objectMapper().writeValueAsString(context.getObjectToSerialize());
+                return jackson.writeValueAsString(context.getObjectToSerialize());
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
@@ -169,9 +172,7 @@ class ObjectMappingTest {
         public Object deserialize(ObjectMapperDeserializationContext context) {
             deserializations.incrementAndGet();
             try {
-                return RestAssuredConfigs.objectMapper()
-                        .readValue(context.getDataToDeserialize().asString(),
-                                RestAssuredConfigs.objectMapper().constructType(context.getType()));
+                return jackson.readValue(context.getDataToDeserialize().asString(), jackson.constructType(context.getType()));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

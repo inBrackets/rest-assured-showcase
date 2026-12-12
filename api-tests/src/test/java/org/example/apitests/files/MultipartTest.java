@@ -20,6 +20,7 @@ import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.restassured.builder.MultiPartSpecBuilder;
 import io.restassured.specification.MultiPartSpecification;
+import org.example.apitests.framework.data.Patterns;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.apitests.framework.data.TestResources;
 import org.example.apitests.framework.extension.ApiTest;
@@ -53,14 +54,14 @@ class MultipartTest {
                 .post(FILES)
                 .then()
                 .statusCode(201)
-                .header("Location", matchesPattern(".*/api/files/[0-9a-f-]{36}$"))
+                .header("Location", matchesPattern(".*/api/files/" + Patterns.UUID + "$"))
                 .body("fileName", equalTo("sample.txt"))
                 .body("contentType", equalTo("text/plain"))
                 .body("size", equalTo((int) file.length()))
                 .body("description", equalTo("release notes"))
                 .extract().as(UploadedFile.class);
 
-        assertThat(uploaded.sha256()).isEqualTo(TestResources.sha256(TestResources.bytes(file)));
+        assertThat(uploaded.sha256()).isEqualTo(TestResources.sha256(file));
     }
 
     @Test

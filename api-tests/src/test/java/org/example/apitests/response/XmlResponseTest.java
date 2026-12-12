@@ -6,6 +6,8 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasXPath;
 
+import java.util.Map;
+
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Owner;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.Test;
 class XmlResponseTest {
 
     private final BooksClient books = new BooksClient();
+    private final BooksClient xmlBooks = new BooksClient(RequestSpecs.xml());
 
     @Test
     @Story("Content negotiation")
@@ -39,9 +42,7 @@ class XmlResponseTest {
     void returnsXmlWhenRequested() {
         Book book = books.createAndExtract(BookData.validBook());
 
-        given(RequestSpecs.xml())
-                .when()
-                .get(BooksClient.BOOK, book.id())
+        xmlBooks.get(book.id())
                 .then()
                 .statusCode(200)
                 .contentType(ContentType.XML)
@@ -62,10 +63,7 @@ class XmlResponseTest {
         books.createAndExtract(BookData.validBook(author));
         books.createAndExtract(BookData.validBook(author));
 
-        given(RequestSpecs.xml())
-                .queryParam("author", author)
-                .when()
-                .get(BooksClient.BOOKS)
+        xmlBooks.search(Map.of("author", author))
                 .then()
                 .statusCode(200)
                 .rootPath("page")
@@ -81,9 +79,7 @@ class XmlResponseTest {
     void standaloneXmlPath() {
         Book book = books.createAndExtract(BookData.validBook());
 
-        String xml = given(RequestSpecs.xml())
-                .when()
-                .get(BooksClient.BOOK, book.id())
+        String xml = xmlBooks.get(book.id())
                 .then()
                 .extract().asString();
 

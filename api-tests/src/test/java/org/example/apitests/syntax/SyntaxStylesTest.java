@@ -15,8 +15,8 @@ import io.restassured.RestAssured;
 import io.restassured.http.Method;
 import io.restassured.response.ExtractableResponse;
 import io.restassured.response.Response;
+import org.example.apitests.framework.client.Endpoints;
 import org.example.apitests.framework.allure.AllureLabels;
-import org.example.apitests.framework.config.ApiEnvironment;
 import org.example.apitests.framework.extension.ApiTest;
 import org.example.apitests.framework.spec.RequestSpecs;
 import org.junit.jupiter.api.DisplayName;
@@ -33,8 +33,6 @@ import org.junit.jupiter.api.Test;
 @DisplayName("DSL styles")
 class SyntaxStylesTest {
 
-    private static final String PING = "/api/ping";
-
     @Test
     @Story("BDD")
     @DisplayName("given / when / then with syntactic sugar")
@@ -42,7 +40,7 @@ class SyntaxStylesTest {
         given()
                 .spec(RequestSpecs.plain())
                 .when()
-                .get(PING)
+                .get(Endpoints.PING)
                 .then()
                 .assertThat()
                 .statusCode(200)
@@ -54,7 +52,7 @@ class SyntaxStylesTest {
     @Story("Aliases")
     @DisplayName("with() is an alias for given()")
     void withAlias() {
-        with().spec(RequestSpecs.plain()).get(PING).then().statusCode(200);
+        with().spec(RequestSpecs.plain()).get(Endpoints.PING).then().statusCode(200);
     }
 
     @Test
@@ -66,21 +64,21 @@ class SyntaxStylesTest {
                 .statusCode(200)
                 .body(equalTo("pong"))
                 .when()
-                .get(PING);
+                .get(Endpoints.PING);
     }
 
     @Test
     @Story("Generic request")
     @DisplayName("request(Method, path)")
     void genericRequest() {
-        given(RequestSpecs.plain()).request(Method.GET, PING).then().statusCode(200);
+        given(RequestSpecs.plain()).request(Method.GET, Endpoints.PING).then().statusCode(200);
     }
 
     @Test
     @Story("Static API")
-    @DisplayName("Static RestAssured.get(URI) - no specification at all")
+    @DisplayName("Static RestAssured.get(path) - relies on RestAssured.baseURI set by the extension")
     void staticGet() {
-        RestAssured.get(ApiEnvironment.current().baseUri().resolve(PING))
+        RestAssured.get(Endpoints.PING)
                 .then()
                 .statusCode(200);
     }
@@ -91,7 +89,7 @@ class SyntaxStylesTest {
     void extractThenAssert() {
         ExtractableResponse<Response> response = given(RequestSpecs.plain())
                 .when()
-                .get(PING)
+                .get(Endpoints.PING)
                 .then()
                 .extract();
 

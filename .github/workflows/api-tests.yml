@@ -40,9 +40,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run tests
-        run: |
-          chmod +x ./gradlew
-          ./gradlew clean build --continue ${INCLUDE_TAGS:+-PincludeTags=$INCLUDE_TAGS}
+        run: ./gradlew check --continue ${INCLUDE_TAGS:+-PincludeTags=$INCLUDE_TAGS}
         env:
           INCLUDE_TAGS: ${{ inputs.include-tags }}
 

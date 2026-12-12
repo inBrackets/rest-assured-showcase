@@ -10,6 +10,7 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
+import org.example.apitests.framework.client.Endpoints;
 import org.example.apitests.framework.allure.AllureLabels;
 import org.example.demoapi.utility.UtilityController;
 import org.junit.jupiter.api.DisplayName;
@@ -37,7 +38,7 @@ class MockMvcModuleTest {
         given()
                 .standaloneSetup(controller)
                 .when()
-                .get("/api/ping")
+                .get(Endpoints.PING)
                 .then()
                 .statusCode(200)
                 .contentType(ContentType.TEXT)
@@ -52,7 +53,7 @@ class MockMvcModuleTest {
                 .standaloneSetup(controller)
                 .accept(ContentType.JSON)
                 .when()
-                .get("/api/status/{code}", 418)
+                .get(Endpoints.STATUS, 418)
                 .then()
                 .statusCode(418)
                 .body("code", equalTo(418))
@@ -66,7 +67,7 @@ class MockMvcModuleTest {
         given()
                 .standaloneSetup(controller)
                 .when()
-                .get("/api/status/{code}", 99)
+                .get(Endpoints.STATUS, 99)
                 .then()
                 .statusCode(400);
     }
