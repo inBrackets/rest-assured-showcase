@@ -87,8 +87,7 @@ jobs:
           sparse-checkout: /history/   # only the trend data is needed, not the whole old report
           sparse-checkout-cone-mode: false
 
-      # The Allure CLI runs on the runner's preinstalled Java, so no setup-java here
-      - name: Install Allure CLI
+      - name: Install Allure CLI (runs on the runner's preinstalled Java)
         run: |
           curl -fsSL "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.tgz" \
             | tar -xz -C "$RUNNER_TEMP"
