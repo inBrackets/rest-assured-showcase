@@ -1,0 +1,44 @@
+<div>PATCH to http://localhost:39689/api/books</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;title&quot;: &quot;Look Homeward, Angel&quot;,
+    &quot;author&quot;: &quot;Lonny Sauer dba58f39&quot;,
+    &quot;isbn&quot;: &quot;9791057192480&quot;,
+    &quot;publishedYear&quot;: 1983,
+    &quot;price&quot;: 17.78,
+    &quot;genre&quot;: &quot;SCIENCE&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>X-Correlation-Id: 7b451d82-a8be-43de-9e4e-835e9814b1c2</div>
+            <div>Content-Type: application/json; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X PATCH &#39;http://localhost:39689/api/books&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;X-Correlation-Id: 7b451d82-a8be-43de-9e4e-835e9814b1c2&#39; -H &#39;Content-Type: application/json; charset=UTF-8&#39; -d &#39;{
+    &quot;title&quot;: &quot;Look Homeward, Angel&quot;,
+    &quot;author&quot;: &quot;Lonny Sauer dba58f39&quot;,
+    &quot;isbn&quot;: &quot;9791057192480&quot;,
+    &quot;publishedYear&quot;: 1983,
+    &quot;price&quot;: 17.78,
+    &quot;genre&quot;: &quot;SCIENCE&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}&#39;
+    </div>
+

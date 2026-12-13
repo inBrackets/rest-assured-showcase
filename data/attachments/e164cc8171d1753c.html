@@ -1,0 +1,44 @@
+<div>POST to http://localhost:39689/api/books</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;title&quot;: &quot;Beneath the Bleeding&quot;,
+    &quot;author&quot;: &quot;Kraig Stracke PhD dee4b307&quot;,
+    &quot;isbn&quot;: &quot;9780857022974&quot;,
+    &quot;publishedYear&quot;: 1955,
+    &quot;price&quot;: 54.83,
+    &quot;genre&quot;: &quot;HISTORY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>X-Correlation-Id: 80cf754d-d2aa-41b3-bac3-7e83e2933d72</div>
+            <div>Content-Type: application/json; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:39689/api/books&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;X-Correlation-Id: 80cf754d-d2aa-41b3-bac3-7e83e2933d72&#39; -H &#39;Content-Type: application/json; charset=UTF-8&#39; -d &#39;{
+    &quot;title&quot;: &quot;Beneath the Bleeding&quot;,
+    &quot;author&quot;: &quot;Kraig Stracke PhD dee4b307&quot;,
+    &quot;isbn&quot;: &quot;9780857022974&quot;,
+    &quot;publishedYear&quot;: 1955,
+    &quot;price&quot;: 54.83,
+    &quot;genre&quot;: &quot;HISTORY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}&#39;
+    </div>
+

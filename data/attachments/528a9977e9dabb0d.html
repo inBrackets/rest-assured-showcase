@@ -1,0 +1,23 @@
+<div>POST to http://localhost:39689/api/auth/token</div>
+
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: */*</div>
+            <div>X-Correlation-Id: 4850b7ee-da88-458a-b730-769fd0b6d8c7</div>
+            <div>Content-Type: application/x-www-form-urlencoded; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:39689/api/auth/token&#39; -H &#39;Accept: */*&#39; -H &#39;X-Correlation-Id: 4850b7ee-da88-458a-b730-769fd0b6d8c7&#39; -H &#39;Content-Type: application/x-www-form-urlencoded; charset=UTF-8&#39; --form &#39;grant_type=password&#39; --form &#39;password=admin-secret&#39; --form &#39;username=admin&#39;
+    </div>
+
+    <h4>FormParams</h4>
+    <div>
+            <div>grant_type: password</div>
+            <div>password: admin-secret</div>
+            <div>username: admin</div>
+    </div>
