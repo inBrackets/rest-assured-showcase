@@ -1,0 +1,36 @@
+<div>POST to http://localhost:38993/api/books</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;title&quot;: &quot;Map Based&quot;,
+    &quot;author&quot;: &quot;Shaneka Labadie 6222246d&quot;,
+    &quot;isbn&quot;: &quot;9790888462052&quot;,
+    &quot;publishedYear&quot;: 2010,
+    &quot;price&quot;: 15.5,
+    &quot;genre&quot;: &quot;HISTORY&quot;
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>X-Correlation-Id: f1af866c-f41d-49ef-bfd8-87f35eddb64b</div>
+            <div>Content-Type: application/json; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:38993/api/books&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;X-Correlation-Id: f1af866c-f41d-49ef-bfd8-87f35eddb64b&#39; -H &#39;Content-Type: application/json; charset=UTF-8&#39; -d &#39;{
+    &quot;title&quot;: &quot;Map Based&quot;,
+    &quot;author&quot;: &quot;Shaneka Labadie 6222246d&quot;,
+    &quot;isbn&quot;: &quot;9790888462052&quot;,
+    &quot;publishedYear&quot;: 2010,
+    &quot;price&quot;: 15.5,
+    &quot;genre&quot;: &quot;HISTORY&quot;
+}&#39;
+    </div>
+

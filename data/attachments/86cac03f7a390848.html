@@ -1,0 +1,44 @@
+<div>POST to http://localhost:38993/api/books</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;title&quot;: &quot;O Jerusalem!&quot;,
+    &quot;author&quot;: &quot;Ms. Ted Schuster d23dc0e3&quot;,
+    &quot;isbn&quot;: &quot;9781336697386&quot;,
+    &quot;publishedYear&quot;: 1982,
+    &quot;price&quot;: 40.16,
+    &quot;genre&quot;: &quot;HISTORY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>X-Correlation-Id: 131bfaca-0877-432f-83e5-22895ae530e1</div>
+            <div>Content-Type: application/json; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:38993/api/books&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;X-Correlation-Id: 131bfaca-0877-432f-83e5-22895ae530e1&#39; -H &#39;Content-Type: application/json; charset=UTF-8&#39; -d &#39;{
+    &quot;title&quot;: &quot;O Jerusalem!&quot;,
+    &quot;author&quot;: &quot;Ms. Ted Schuster d23dc0e3&quot;,
+    &quot;isbn&quot;: &quot;9781336697386&quot;,
+    &quot;publishedYear&quot;: 1982,
+    &quot;price&quot;: 40.16,
+    &quot;genre&quot;: &quot;HISTORY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}&#39;
+    </div>
+

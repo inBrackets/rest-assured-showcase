@@ -1,0 +1,44 @@
+<div>POST to http://localhost:38993/api/books</div>
+
+    <h4>Body</h4>
+    <div>
+    <pre class="preformated-text">
+{
+    &quot;title&quot;: &quot; &quot;,
+    &quot;author&quot;: &quot;Dante Mayer c519c037&quot;,
+    &quot;isbn&quot;: &quot;9790933984058&quot;,
+    &quot;publishedYear&quot;: 1955,
+    &quot;price&quot;: 103.31,
+    &quot;genre&quot;: &quot;FANTASY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}    </pre>
+    </div>
+
+    <h4>Headers</h4>
+    <div>
+            <div>Accept: application/json, application/javascript, text/javascript, text/json</div>
+            <div>X-Correlation-Id: 93158c65-5416-4904-bf1c-fc2713a47c34</div>
+            <div>Content-Type: application/json; charset=UTF-8</div>
+    </div>
+
+
+
+    <h4>Curl</h4>
+    <div>
+        curl -v -X POST &#39;http://localhost:38993/api/books&#39; -H &#39;Accept: application/json, application/javascript, text/javascript, text/json&#39; -H &#39;X-Correlation-Id: 93158c65-5416-4904-bf1c-fc2713a47c34&#39; -H &#39;Content-Type: application/json; charset=UTF-8&#39; -d &#39;{
+    &quot;title&quot;: &quot; &quot;,
+    &quot;author&quot;: &quot;Dante Mayer c519c037&quot;,
+    &quot;isbn&quot;: &quot;9790933984058&quot;,
+    &quot;publishedYear&quot;: 1955,
+    &quot;price&quot;: 103.31,
+    &quot;genre&quot;: &quot;FANTASY&quot;,
+    &quot;tags&quot;: [
+        &quot;generated&quot;,
+        &quot;api-test&quot;
+    ]
+}&#39;
+    </div>
+
